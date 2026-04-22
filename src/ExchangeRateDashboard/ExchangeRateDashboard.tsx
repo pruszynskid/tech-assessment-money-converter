@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import type React from "react"
 import { convert } from "./ExchangeRateDashboard.utils"
 import type { CurencyTypesType, FormDataType } from "./ExchangeRateDashboard.types";
 import { CurrencySelect } from "./CurrencySelect/CurrencySelect";
@@ -26,6 +27,11 @@ export const ExchangeRateDashboard = () => {
 
     const sameCurrency = formData.from && formData.to && formData.from === formData.to;
 
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: name === 'amount' ? Number(value || 0) : value }));
+    };
+
     const handleConvert = () => {
         if (!formData.from || !formData.to || !formData.amount || sameCurrency) return;
         convert(formData.from, formData.to, formData.amount).then(setResult);
@@ -35,15 +41,15 @@ export const ExchangeRateDashboard = () => {
         <div className={styles.converter}>
             <div className={styles.field}>
                 <label className={styles.label} htmlFor="currency-types-from">From</label>
-                <CurrencySelect id="currency-types-from" name="currency-types-from" value={formData.from} options={currencyTypes} onChange={(value) => setFormData((prev) => ({ ...prev, from: value }))} className={styles.select} />
+                <CurrencySelect id="currency-types-from" name="from" value={formData.from} options={currencyTypes} onChange={handleChange} className={styles.select} />
             </div>
             <div className={styles.field}>
                 <label className={styles.label} htmlFor="currency-types-to">To</label>
-                <CurrencySelect id="currency-types-to" name="currency-types-to" value={formData.to} options={currencyTypes} onChange={(value) => setFormData((prev) => ({ ...prev, to: value }))} className={styles.select} />
+                <CurrencySelect id="currency-types-to" name="to" value={formData.to} options={currencyTypes} onChange={handleChange} className={styles.select} />
             </div>
             <div className={styles.field}>
                 <label className={styles.label} htmlFor="amount">Amount</label>
-                <input id="amount" className={styles.input} type="number" placeholder="0" onChange={(e) => setFormData((prev) => ({ ...prev, amount: Number(e.target.value || 0) }))} />
+                <input id="amount" name="amount" className={styles.input} type="number" placeholder="0" onChange={handleChange} />
             </div>
             <button className={styles.button} onClick={handleConvert}>Convert</button>
             {sameCurrency && <p>Select two different currencies to convert.</p>}
